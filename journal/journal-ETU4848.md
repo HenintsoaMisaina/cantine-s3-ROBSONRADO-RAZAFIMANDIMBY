@@ -16,7 +16,8 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 | 18/12/2026 | T1 | d795ec0 | N1-01 | Razafimandimby Walker, code bien clair |
 | 18/12/2026 | T2 | facec57 | N1-01, N1-02 , N1-03 ,N1-10 | |
-| 18/12/2026 | T4 |  | N1-15, N1-16 ,N1-19 | |
+| 18/12/2026 | T4 | 730f82b | N1-15, N1-16 ,N1-19 | |
+| 18/12/2026 | T6 | bf8327a |  | |
 
 ## Difficultés rencontrées
 
