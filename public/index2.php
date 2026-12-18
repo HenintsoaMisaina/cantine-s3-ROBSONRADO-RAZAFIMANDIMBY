@@ -4,7 +4,7 @@ use App\Database;
 
 
 
-function check_date_ecart($date_jour, $date_debut)
+function r3($date_jour, $date_debut)
 {
     $a = new DateTime($date_jour);
     $b = new DateTime($date_debut);
@@ -16,7 +16,7 @@ function check_date_ecart($date_jour, $date_debut)
     return true;
 }
 
-function check_couverts_daily($couverts, $date_debut, $date_fin)
+function r4($couverts, $date_debut, $date_fin)
 {
 
     $capacite_max = 120;
