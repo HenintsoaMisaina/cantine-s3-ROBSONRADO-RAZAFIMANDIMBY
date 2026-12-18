@@ -45,6 +45,60 @@ function reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour)
     ]);
 }
 
+function check_nom($texte)
+{
+    $nom = trim($texte);
+
+    $longeur = strlen($nom);
+
+    return $longeur >= 1 && $longeur <= 40;
+}
+
+function check_couverts($texte)
+{
+    $couverts = trim($texte);
+
+    return is_numeric($couverts) && $couverts >= 1 && $couverts <= 50;
+}
+
+function check_menu($texte)
+{
+    $pdo = Database::connexion();
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $texte]);
+
+    return (int) $stmt->fetchColumn() > 0;
+}
+
+function r1($client, $couverts, $menu)
+{
+    return check_nom($client) && check_couverts($couverts) && check_menu($menu);
+}
+
+function check_date($texte)
+{
+    $d = DateTime::createFromFormat('!Y-m-d', $texte);
+    $valide = $d !== false && $d->format('Y-m-d') === $texte;
+    return $valide;
+}
+
+function r2($date_debut, $date_fin)
+{
+    if (!check_date($date_debut) || !check_date($date_fin)) {
+        return false;
+    }
+
+    if ($date_fin < $date_debut) {
+        return false;
+    }
+
+    $ecart = (int) (new DateTime($date_debut))->diff(new DateTime($date_fin))->format('%a');
+
+    return $ecart + 1 <= 5;
+}
+
+
+
 Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
     $client = $donnees['client'] ?? '';
@@ -55,7 +109,17 @@ Flight::route('POST /reserver', function () {
     $date_jour = $donnees['date_jour'] ?? '';
 
     try {
-        $id = reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour);
+        if (!r1($client, $couverts, $menu)) {
+            afficherAccueil('Erreur lors de la réservation : R1', 'erreur', $donnees, $date_jour);
+            return;
+        }
+
+        if (!r2($date_debut, $date_fin)) {
+            afficherAccueil('Erreur lors de la réservation : R2', 'erreur', $donnees, $date_jour);
+            return;
+        }
+
+        reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour);
         afficherAccueil("Réservation enregistrée.", 'succes', [], $date_jour);
     } catch (Exception $e) {
         afficherAccueil('Erreur lors de la réservation : ' . $e->getMessage(), 'erreur', $donnees, $date_jour);
