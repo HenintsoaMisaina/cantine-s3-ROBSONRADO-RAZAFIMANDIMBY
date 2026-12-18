@@ -29,7 +29,7 @@ Flight::route('GET /', function () {
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
-function reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour)
+function reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour, $montant)
 {
     $pdo = Database::connexion();
 
@@ -40,7 +40,7 @@ function reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour)
         ':couverts' => $couverts,
         ':date_debut' => $date_debut,
         ':date_fin' => $date_fin,
-        ':montant' => 0,
+        ':montant' => $montant,
         ':date_reservation' => $date_jour,
     ]);
 }
@@ -155,6 +155,58 @@ function r4($couverts, $date_debut, $date_fin)
 }
 
 
+function get_prix_menu(string $menu): int
+{
+    $pdo = Database::connexion();
+    $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+    $prix = $stmt->fetchColumn();
+
+    if ($prix === false) {
+        throw new RuntimeException('Menu introuvable.');
+    }
+
+    return (int) $prix;
+}
+function r5(string $menu, $couverts, string $date_jour, string $date_debut, string $date_fin): array
+{
+    $a = new DateTime($date_jour);
+    $b = new DateTime($date_debut);
+    $ecart = (int) $a->diff($b)->format('%r%a');
+
+    $dd = new DateTime($date_debut);
+    $df = new DateTime($date_fin);
+    $duree = (int) $dd->diff($df)->format('%r%a') + 1;
+
+    $repas = (int) $couverts * $duree;
+    $prix = get_prix_menu($menu);
+    $montant = $repas * $prix;
+
+    if ($ecart >= 2 && $ecart <= 4) {
+        $montant = $montant * 1.1;
+    }
+
+    return [
+        'repas' => $repas,
+        'montant' => $montant,
+    ];
+}
+
+function r6(float $montant, int $repas): float
+{
+    if ($repas >= 100) {
+        $montant *= 0.9;
+    }
+
+    return $montant;
+}
+
+function r7(float $montant): int
+{
+    return (int) (ceil($montant / 100) * 100);
+}
+
+
 
 Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
@@ -170,24 +222,27 @@ Flight::route('POST /reserver', function () {
             afficherAccueil('Erreur lors de la réservation : R1', 'erreur', $donnees, $date_jour);
             return;
         }
-
         if (!r2($date_debut, $date_fin)) {
             afficherAccueil('Erreur lors de la réservation : R2', 'erreur', $donnees, $date_jour);
             return;
         }
-
         if (!r3($date_jour, $date_debut)) {
             afficherAccueil('Erreur lors de la réservation : R3', 'erreur', $donnees, $date_jour);
             return;
-        }   
-
+        }
         if (!r4($couverts, $date_debut, $date_fin)) {
             afficherAccueil('Erreur lors de la réservation : R4', 'erreur', $donnees, $date_jour);
             return;
         }
-
-        reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour);
-        afficherAccueil("Réservation enregistrée.", 'succes', [], $date_jour);
+        $calcul = r5($menu, $couverts, $date_jour, $date_debut, $date_fin);
+        $montant = r7(r6((float) $calcul['montant'], (int) $calcul['repas']));
+        reserver($client, $menu, $couverts, $date_debut, $date_fin, $date_jour, $montant);
+        afficherAccueil(
+            'Réservation enregistrée — montant : ' . number_format($montant, 0, ',', ' ') . ' Ar.',
+            'succes',
+            [],
+            $date_jour
+        );
     } catch (Exception $e) {
         afficherAccueil('Erreur lors de la réservation : ' . $e->getMessage(), 'erreur', $donnees, $date_jour);
     }
