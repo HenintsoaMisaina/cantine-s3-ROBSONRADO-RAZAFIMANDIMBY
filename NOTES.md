@@ -4,12 +4,13 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | Robson Rado Henintsoa Misaina | ETU4848 | HenintsoaMisaina |
+| Étudiant B | Razafimandimby Walker | ETU4789 | walkerrazafimandimby-afk |
 
 Adresse du dépôt public : 
 
----
+--- https://github.com/HenintsoaMisaina/cantine-s3-ROBSONRADO-RAZAFIMANDIMBY
+
 
 ## Aide-mémoire
 
