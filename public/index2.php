@@ -2,61 +2,80 @@
 
 use App\Database;
 
-
-
-function r3($date_jour, $date_debut)
+function getReservation($id)
 {
-    $a = new DateTime($date_jour);
-    $b = new DateTime($date_debut);
-    $ecart = (int) $a->diff($b)->format('%r%a');
-
-    if ($ecart < 2) {
-        return false;
-    }
-    return true;
-}
-
-function r4($couverts, $date_debut, $date_fin)
-{
-
-    $capacite_max = 120;
-    $couverts = (int) $couverts;
-
     $pdo = Database::connexion();
-    $stmt = $pdo->prepare("
-        SELECT
-            id,
-            couverts,
-            date_debut AS date_debut_base,
-            date_fin AS date_fin_base
-        FROM reservations
-        WHERE statut = 'confirmee'
-          AND date_debut <= ?
-          AND date_fin >= ?
-    ");
 
-    $stmt->execute([$date_fin, $date_debut]);
+    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $reservation = $stmt->fetch();
+    return $reservation;
+}
 
-    $reservations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+function annulerReservation($id, $date_jour, $remboursement)
+{
+    $pdo = Database::connexion();
 
-    $par_jour = [];
+    $stmt = $pdo->prepare("UPDATE reservations SET statut = 'annulee', date_annulation = :date_annulation, remboursement = :remboursement WHERE id = :id");
+    $stmt->execute([
+        ':date_annulation' => $date_jour,
+        ':remboursement' => $remboursement,
+        ':id' => $id,
+    ]);
+}
 
-    foreach ($reservations as $res) {
-        $d = new DateTime(max($date_debut, $res['date_debut_base']));
-        $f = new DateTime(min($date_fin, $res['date_fin_base']));
+function ecart_jours($de, $a)
+{
+    return (int) (new DateTime($de))->diff(new DateTime($a))->format('%r%a');
+}
 
+function pourcentage_remboursement($ecart)
+{
+    if ($ecart >= 7) {
+        return 100;
+    }
+    if ($ecart >= 3) {
+        return 50;
+    }
+    return 0;
+}
 
-        while ($d <= $f) {
-            $jour = $d->format('Y-m-d');
-            $par_jour[$jour] = ($par_jour[$jour] ?? 0) + (int) $res['couverts'];
+function r8($id, $date_jour)
+{
+    $reservation = getReservation($id);
 
-            if ($par_jour[$jour] + $couverts > $capacite_max) {
-                return false;
-            }
-
-            $d->modify('+1 day');
-        }
+    if ($reservation === false) {
+        throw new Exception("R8 : la réservation n° $id n'existe pas.");
     }
 
-    return true;
+    if ($reservation['statut'] === 'annulee') {
+        throw new Exception("R8 : la réservation n° $id est déjà annulée.");
+    }
+
+    $ecart = ecart_jours($date_jour, $reservation['date_debut']);
+
+    if ($ecart < 0) {
+        throw new Exception("R8 : la réservation n° $id a déjà commencé, annulation refusée.");
+    }
+
+    $montant = (int) $reservation['montant'];
+    $pourcentage = pourcentage_remboursement($ecart);
+
+    $remboursement = intdiv($montant * $pourcentage, 100);
+
+    annulerReservation($id, $date_jour, $remboursement);
+
+    return $remboursement;
 }
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $donnees = Flight::request()->data->getData();
+    $date_jour = $donnees['date_jour'] ?? '';
+
+    try {
+        $remboursement = r8($id, $date_jour);
+        afficherAccueil("Réservation n° $id annulée. Remboursement : " . $remboursement . ' Ar', 'succes', [], $date_jour);
+    } catch (Exception $e) {
+        afficherAccueil($e->getMessage(), 'erreur', [], $date_jour);
+    }
+});
