@@ -2,10 +2,10 @@
 
 ## Le binôme
 
-| | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
-|---|---|---|---|
-| Étudiant A | Robson Rado Henintsoa Misaina | ETU4848 | HenintsoaMisaina |
-| Étudiant B | Razafimandimby Walker | ETU4789 | walkerrazafimandimby-afk |
+|            | Nom et prénom                 | Numéro d'étudiant | Identifiant GitHub ou GitLab |
+| ---------- | ----------------------------- | ----------------- | ---------------------------- |
+| Étudiant A | Robson Rado Henintsoa Misaina | ETU4848           | HenintsoaMisaina             |
+| Étudiant B | Razafimandimby Walker         | ETU4789           | walkerrazafimandimby-afk     |
 
 Adresse du dépôt public : 
 
@@ -89,9 +89,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Pour que l'on puisse essayer les valeurs fausses pour des contrôles plus approfondies dans le PHP
+2. Dans la fonction de check r4, la requete ne prend uniquement que les reservations où le statut est dit confirmé. Si on oublie celà Mme Hanta, aura des erreurs de calcul de couverts total par jour, et elle pourrait se retrouver avec des reservations rejetées pourtant des couverts étaient encore disponibles 
+3. Pour pouvoir identifier les erreurs plus facilement, si nom vide, et s'il y a encore des erreurs par la suite, alors les autres erreurs sont ignorées 
 
 ### Niveau 2
 
