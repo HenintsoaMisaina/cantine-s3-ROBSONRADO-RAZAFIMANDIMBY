@@ -89,7 +89,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
+1. Pour que l'on puisse essayer les valeurs fausses pour des contrôles plus approfondies dans le PHP
 2. 
 3. 
 

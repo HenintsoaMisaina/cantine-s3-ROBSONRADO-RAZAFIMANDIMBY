@@ -13,10 +13,12 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
-| 2 | | | | | | |
+| 1 | 18-12-2026 | Gemini | Comment vérifier si 2 intervalles de dates se chevauchent | gardée | Essais de la logique checkée si c est vrai à la main |  |
+| 2 | 18-12-2026  | Gemini | Blocage dans la logique pour verifier le total des couverts par jour, et demande de solution | modifiée | Relecture croisée puis adaptation selon mes besoins |  |
 
 ## Bilan personnel
 
-- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu :
+- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu : 
+-> Une réponse que je n'ai pas totalement accepté car le resultat devenait autre chose, donc j ai préféré adapté au resultat que j'attendais, je l'ai vu en lisant le code
+
 - Une partie de mon code que je sais expliquer sans l'aide de l'IA :
