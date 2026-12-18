@@ -16,7 +16,7 @@ function check_date_ecart($date_jour, $date_debut)
     return true;
 }
 
-function check_couverts($couverts, $date_debut, $date_fin)
+function check_couverts_daily($couverts, $date_debut, $date_fin)
 {
 
     $capacite_max = 120;
