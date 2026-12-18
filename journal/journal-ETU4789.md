@@ -14,7 +14,7 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| 2026-18-12 | T3 |  | | |
+| 2026-18-12 | T3 |  | | Code bien rédigé , logique bien implementé |
 | | | | | |
 | | | | | |
 
