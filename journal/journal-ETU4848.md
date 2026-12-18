@@ -14,9 +14,9 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| 18/12/2026 | T1 | | N1-01 | Razafimandimby Walker, code bien clair |
-| | | | | |
-| | | | | |
+| 18/12/2026 | T1 | d795ec0 | N1-01 | Razafimandimby Walker, code bien clair |
+| 18/12/2026 | T2 | facec57 | N1-01, N1-02 , N1-03 ,N1-10 | |
+| 18/12/2026 | T4 |  | N1-15, N1-16 ,N1-19 | |
 
 ## Difficultés rencontrées
 
